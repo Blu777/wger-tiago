@@ -133,6 +133,43 @@ class LogPage extends ConsumerWidget {
             ),
           ),
         ),
+        if (gymState.isAdaptedSession)
+          Container(
+            width: double.infinity,
+            color: Colors.orange.withAlpha(30),
+            padding: const EdgeInsets.symmetric(vertical: 4, horizontal: 12),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Icon(Icons.tune, size: 14, color: Colors.orange.shade700),
+                const SizedBox(width: 4),
+                Text(
+                  'Valores adaptados – podés modificarlos manualmente',
+                  style: TextStyle(fontSize: 11, color: Colors.orange.shade700),
+                ),
+              ],
+            ),
+          ),
+        if (_coachHintForExercise(gymState, setConfigData) != null)
+          Container(
+            width: double.infinity,
+            color: Colors.blue.withAlpha(20),
+            padding: const EdgeInsets.symmetric(vertical: 4, horizontal: 12),
+            child: Row(
+              children: [
+                Icon(Icons.psychology, size: 14, color: Colors.blue.shade700),
+                const SizedBox(width: 6),
+                Expanded(
+                  child: Text(
+                    _coachHintForExercise(gymState, setConfigData)!,
+                    style: TextStyle(fontSize: 11, color: Colors.blue.shade700),
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                ),
+              ],
+            ),
+          ),
         if (setConfigData.exercise.showPlateCalculator) const LogsPlatesWidget(),
         if (slotEntryPage.setConfigData!.comment.isNotEmpty)
           Text(slotEntryPage.setConfigData!.comment, textAlign: TextAlign.center),
@@ -174,6 +211,27 @@ class LogPage extends ConsumerWidget {
     }
     final logs = pastLogs.value ?? const <Log>[];
     return logs.isEmpty ? const SizedBox.shrink() : LogsPastLogsWidget(pastLogs: logs);
+  }
+
+  String? _coachHintForExercise(GymModeState gymState, SetConfigData setConfigData) {
+    if (gymState.coachHints.isEmpty) {
+      return null;
+    }
+    const languageCode = 'es';
+    String exerciseName;
+    try {
+      exerciseName = setConfigData.exercise.getTranslation(languageCode).name;
+    } catch (_) {
+      try {
+        exerciseName = setConfigData.exercise.getTranslation('en').name;
+      } catch (_) {
+        if (setConfigData.exercise.translations.isEmpty) {
+          return null;
+        }
+        exerciseName = setConfigData.exercise.translations.first.name;
+      }
+    }
+    return gymState.coachHints[exerciseName];
   }
 }
 
@@ -295,6 +353,7 @@ class _LogFormWidgetState extends ConsumerState<LogFormWidget> {
   Widget build(BuildContext context) {
     final i18n = AppLocalizations.of(context);
     final log = ref.watch(gymLogProvider);
+    final gymState = ref.watch(gymStateProvider);
 
     // The log is populated when the page becomes current: the PageView can lay
     // out and mount this page before that happens, so guard against null.
@@ -315,6 +374,7 @@ class _LogFormWidgetState extends ConsumerState<LogFormWidget> {
             style: Theme.of(context).textTheme.titleLarge,
             textAlign: TextAlign.center,
           ),
+          if (gymState.isAdaptedSession) _buildOriginalPlanChip(context, log),
           Row(
             children: [
               Flexible(
@@ -413,6 +473,47 @@ class _LogFormWidgetState extends ConsumerState<LogFormWidget> {
                 child: Text(i18n.save),
               ),
             ],
+          ),
+        ],
+      ),
+    );
+  }
+
+  /// Shows a compact caption of the original plan values when the session is
+  /// adapted and the targets differ from the adapted pre-fill.
+  Widget _buildOriginalPlanChip(BuildContext context, Log log) {
+    final hasWeightDiff =
+        log.weightTarget != null &&
+        log.weight != null &&
+        (log.weightTarget! - log.weight!).abs() >= 0.5;
+
+    final hasRepsDiff =
+        log.repetitionsTarget != null &&
+        log.repetitions != null &&
+        log.repetitionsTarget != log.repetitions;
+
+    if (!hasWeightDiff && !hasRepsDiff) {
+      return const SizedBox.shrink();
+    }
+
+    final parts = <String>[];
+    if (hasWeightDiff) {
+      parts.add('${log.weightTarget!.toStringAsFixed(1)} kg');
+    }
+    if (hasRepsDiff) {
+      parts.add('${log.repetitionsTarget!.toInt()} reps');
+    }
+
+    return Padding(
+      padding: const EdgeInsets.only(top: 4, bottom: 2),
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          Icon(Icons.event_note_outlined, size: 13, color: Colors.grey.shade600),
+          const SizedBox(width: 4),
+          Text(
+            'Planificado: ${parts.join(' × ')}',
+            style: TextStyle(fontSize: 12, color: Colors.grey.shade600),
           ),
         ],
       ),

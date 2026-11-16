@@ -27,6 +27,7 @@ import 'package:wger/core/widgets/dashboard/widgets/nutrition.dart';
 import 'package:wger/core/widgets/dashboard/widgets/routines.dart';
 import 'package:wger/core/widgets/dashboard/widgets/trophies.dart';
 import 'package:wger/core/widgets/dashboard/widgets/weight.dart';
+import 'package:wger/features/fitness_insights/presentation/screens/fitness_insights_v2_screen.dart';
 import 'package:wger/l10n/generated/app_localizations.dart';
 
 class DashboardScreen extends ConsumerWidget {
@@ -74,6 +75,18 @@ class DashboardScreen extends ConsumerWidget {
 
     return Scaffold(
       appBar: MainAppBar(AppLocalizations.of(context).labelDashboard),
+      floatingActionButton: FloatingActionButton.small(
+        heroTag: 'debug-insights',
+        onPressed: () {
+          Navigator.of(context).push(
+            MaterialPageRoute(
+              builder: (_) => const FitnessInsightsV2Screen(),
+            ),
+          );
+        },
+        child: const Icon(Icons.analytics_outlined),
+      ),
+      floatingActionButtonLocation: FloatingActionButtonLocation.endFloat,
       body: Center(
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: MATERIAL_LG_BREAKPOINT),

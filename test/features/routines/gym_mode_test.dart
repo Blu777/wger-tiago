@@ -41,8 +41,47 @@ void main() {
       expect(
         plateCalculator(101, BAR_WEIGHT, AVAILABLE_PLATES),
         [],
+        reason: 'Weight cant be achieved with plates (40.5 per side, 0.5 remaining)',
+      );
+
+      expect(
+        plateCalculator(103, BAR_WEIGHT, AVAILABLE_PLATES),
+        [],
         reason: 'Weight cant be achieved with plates',
       );
+    });
+
+    test('Floating point precision edge cases', () {
+      // This case was failing due to floating point precision issues
+      expect(plateCalculator(45, BAR_WEIGHT, AVAILABLE_PLATES), [10, 2.5]);
+      expect(plateCalculator(50, BAR_WEIGHT, AVAILABLE_PLATES), [15]);
+      expect(plateCalculator(55, BAR_WEIGHT, AVAILABLE_PLATES), [15, 2.5]);
+    });
+
+    test('Common squat weights with full plate set', () {
+      final fullKgPlates = [0.5, 1, 1.25, 2, 2.5, 5, 10, 15, 20, 25];
+
+      expect(plateCalculator(60, 20, fullKgPlates), [20]);
+      expect(plateCalculator(80, 20, fullKgPlates), [25, 5]);
+      expect(plateCalculator(100, 20, fullKgPlates), [25, 15]);
+      expect(plateCalculator(120, 20, fullKgPlates), [25, 25]);
+      expect(plateCalculator(140, 20, fullKgPlates), [25, 25, 10]);
+      expect(plateCalculator(160, 20, fullKgPlates), [25, 25, 20]);
+      expect(plateCalculator(180, 20, fullKgPlates), [25, 25, 25, 5]);
+      expect(plateCalculator(200, 20, fullKgPlates), [25, 25, 25, 15]);
+    });
+
+    test('Problematic weights that might fail', () {
+      final fullKgPlates = [0.5, 1, 1.25, 2, 2.5, 5, 10, 15, 20, 25];
+
+      expect(plateCalculator(22.5, 20, fullKgPlates), [1.25]);
+      expect(plateCalculator(25, 20, fullKgPlates), [2.5]);
+      expect(plateCalculator(27.5, 20, fullKgPlates), [2.5, 1.25]);
+      expect(plateCalculator(30, 20, fullKgPlates), [5]);
+      expect(plateCalculator(32.5, 20, fullKgPlates), [5, 1.25]);
+      expect(plateCalculator(35, 20, fullKgPlates), [5, 2.5]);
+      expect(plateCalculator(37.5, 20, fullKgPlates), [5, 2.5, 1.25]);
+      expect(plateCalculator(40, 20, fullKgPlates), [10]);
     });
   });
 

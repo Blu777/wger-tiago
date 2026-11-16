@@ -23,6 +23,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:wger/features/exercises/models/exercise.dart';
 import 'package:wger/features/exercises/widgets/images.dart';
+import 'package:wger/features/fitness_insights/presentation/providers/adapted_workout_provider.dart';
+import 'package:wger/features/fitness_insights/presentation/providers/fitness_coach_v2_provider.dart';
+import 'package:wger/features/fitness_insights/presentation/screens/pre_workout_checkin_screen.dart';
 import 'package:wger/features/routines/models/day.dart';
 import 'package:wger/features/routines/notifications/workout_notification_content.dart';
 import 'package:wger/features/routines/notifications/workout_notification_service.dart';
@@ -358,9 +361,42 @@ class StartPage extends ConsumerWidget {
             ),
           ),
         ),
+        OutlinedButton.icon(
+          icon: const Icon(Icons.tune, size: 18),
+          label: const Text('Adaptar entrenamiento'),
+          onPressed: () {
+            Navigator.of(context).push(
+              MaterialPageRoute(
+                builder: (_) => PreWorkoutCheckinScreen(dayData: dayDataDisplay),
+              ),
+            );
+          },
+        ),
         FilledButton(
           child: Text(AppLocalizations.of(context).start),
           onPressed: () {
+            // If a pre-workout checkin produced an adaptation, apply it
+            final adaptationState = ref.read(adaptedWorkoutProvider);
+            adaptationState.whenData((adaptation) {
+              if (adaptation.hasModifications) {
+                ref.read(gymStateProvider.notifier).applyAdaptation(adaptation);
+              }
+            });
+
+            // Inject exercise-level coach hints from FitnessInsight
+            // (even for non-adapted sessions)
+            final coachState = ref.read(fitnessCoachV2Provider);
+            coachState.whenData((insight) {
+              final existingHints = ref.read(gymStateProvider).coachHints;
+              final hints = <String, String>{...existingHints};
+              for (final ei in insight.exerciseInsights) {
+                hints.putIfAbsent(ei.exerciseName, () => ei.recommendation);
+              }
+              if (hints.isNotEmpty && hints.length > existingHints.length) {
+                ref.read(gymStateProvider.notifier).setCoachHints(hints);
+              }
+            });
+
             ref.read(gymStateProvider.notifier).startWorkout();
             _controller.nextPage(
               duration: const Duration(milliseconds: 200),

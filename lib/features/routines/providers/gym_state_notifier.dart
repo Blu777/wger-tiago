@@ -26,6 +26,7 @@ import 'package:wger/core/consts.dart';
 import 'package:wger/core/shared_preferences.dart';
 import 'package:wger/features/account/providers/user_profile_notifier.dart';
 import 'package:wger/features/exercises/models/exercise.dart';
+import 'package:wger/features/fitness_insights/domain/entities/workout_adaptation.dart';
 import 'package:wger/features/routines/models/added_exercise.dart';
 import 'package:wger/features/routines/models/log.dart';
 import 'package:wger/features/routines/models/page_progress.dart';
@@ -785,6 +786,73 @@ class GymStateNotifier extends _$GymStateNotifier {
     _saveProgress();
   }
 
+  void setCoachHints(Map<String, String> hints) {
+    state = state.copyWith(coachHints: hints);
+  }
+
+  void applyAdaptation(WorkoutAdaptation adaptation) {
+    if (!adaptation.hasModifications) {
+      _logger.fine('No modifications in adaptation, skipping');
+      return;
+    }
+
+    final adaptedSlots = adaptation.adaptedSlots;
+    final originals = <String, SetConfigData>{};
+    final updatedPages = <PageEntry>[];
+    int slotIndex = 0;
+
+    for (final page in state.pages) {
+      if (page.type != PageType.set) {
+        updatedPages.add(page);
+        continue;
+      }
+
+      if (slotIndex >= adaptedSlots.length) {
+        updatedPages.add(page);
+        slotIndex++;
+        continue;
+      }
+
+      final adaptedSlot = adaptedSlots[slotIndex];
+      int configIndex = 0;
+      final updatedSlotPages = <SlotPageEntry>[];
+
+      for (final slotPage in page.slotPages) {
+        if (slotPage.setConfigData != null &&
+            slotPage.type == SlotPageType.log &&
+            configIndex < adaptedSlot.setConfigs.length) {
+          final key = '$slotIndex-$configIndex';
+          originals[key] = slotPage.setConfigData!;
+          final adaptedConfig = adaptedSlot.setConfigs[configIndex];
+          updatedSlotPages.add(slotPage.copyWith(setConfigData: adaptedConfig));
+          configIndex++;
+        } else {
+          updatedSlotPages.add(slotPage);
+        }
+      }
+
+      updatedPages.add(page.copyWith(slotPages: updatedSlotPages));
+      slotIndex++;
+    }
+
+    final hints = <String, String>{};
+    for (final mod in adaptation.modifications) {
+      hints.putIfAbsent(mod.exerciseName, () => mod.reason);
+    }
+
+    state = state.copyWith(
+      pages: updatedPages,
+      isAdaptedSession: true,
+      adaptation: adaptation,
+      originalSetConfigs: originals,
+      coachHints: hints,
+    );
+    _logger.fine(
+      'Applied adaptation with ${adaptation.modifications.length} modifications, '
+      '${hints.length} coach hints',
+    );
+  }
+
   void clear() {
     _logger.fine('Clearing state');
     state = state.copyWith(
@@ -796,6 +864,11 @@ class GymStateNotifier extends _$GymStateNotifier {
 
       validUntil: clock.now().add(DEFAULT_DURATION),
       workoutStart: clock.now(),
+
+      isAdaptedSession: false,
+      clearAdaptation: true,
+      originalSetConfigs: const {},
+      coachHints: const {},
     );
     _clearProgress();
   }

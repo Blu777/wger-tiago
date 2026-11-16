@@ -26,6 +26,8 @@ import 'package:wger/core/network/network_provider.dart';
 import 'package:wger/core/widgets/error.dart';
 import 'package:wger/core/widgets/progress_indicator.dart';
 import 'package:wger/features/account/providers/user_profile_notifier.dart';
+import 'package:wger/features/fitness_insights/presentation/providers/fitness_coach_v2_provider.dart';
+import 'package:wger/features/fitness_insights/presentation/providers/session_adherence_provider.dart';
 import 'package:wger/features/routines/models/session.dart';
 import 'package:wger/features/routines/providers/gym_state_notifier.dart';
 import 'package:wger/features/routines/providers/routines_notifier.dart';
@@ -67,7 +69,43 @@ class _WorkoutSummaryState extends ConsumerState<WorkoutSummary> {
         _trophyFuture = Future<void>.value();
       }
       _didInit = true;
+      WidgetsBinding.instance.addPostFrameCallback((_) => _recordAdherence());
     }
+  }
+
+  void _recordAdherence() {
+    if (!mounted) {
+      return;
+    }
+    final gymState = ref.read(gymStateProvider);
+    if (!gymState.isAdaptedSession || gymState.adaptation == null) {
+      return;
+    }
+
+    final routineId = gymState.routine.id;
+    final routinesState = ref.read(routinesRiverpodProvider).value;
+    final routine = routinesState?.routines.firstWhereOrNull((r) => r.id == routineId);
+    if (routine == null) {
+      return;
+    }
+
+    final ownerZone = ref.read(ownerTimeZoneProvider);
+    final todayLogs = routine.sessions
+        .where((s) => s.localDayIn(ownerZone).isSameDayAs(dayIn(clock.now(), ownerZone)))
+        .expand((s) => s.logs)
+        .toList();
+
+    if (todayLogs.isEmpty) {
+      return;
+    }
+
+    ref.read(sessionAdherenceProvider.notifier).recordSession(
+      adaptation: gymState.adaptation!,
+      sessionLogs: todayLogs,
+    );
+
+    // Invalidate the coach so next analysis includes fresh adherence data
+    ref.invalidate(fitnessCoachV2Provider);
   }
 
   @override
