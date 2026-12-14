@@ -1,5 +1,4 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:wger/features/measurements/models/measurement_entry.dart';
 import 'package:wger/features/fitness_insights/domain/entities/action_item.dart';
 import 'package:wger/features/fitness_insights/domain/entities/coach_state.dart';
 import 'package:wger/features/fitness_insights/domain/entities/exercise_insight.dart';
@@ -10,6 +9,7 @@ import 'package:wger/features/fitness_insights/domain/entities/muscle_analysis.d
 import 'package:wger/features/fitness_insights/domain/entities/subjective_feedback.dart';
 import 'package:wger/features/fitness_insights/domain/entities/training_session.dart';
 import 'package:wger/features/fitness_insights/domain/usecases/analyze_training.dart';
+import 'package:wger/features/measurements/models/measurement_entry.dart';
 
 void main() {
   group('AnalyzeTraining', () {
@@ -40,29 +40,29 @@ void main() {
         _buildSession(
           now.subtract(const Duration(days: 21)),
           [
-            _buildPerf('Squat', [ExerciseSet(weight: 100, repetitions: 5)]),
-            _buildPerf('Bench', [ExerciseSet(weight: 80, repetitions: 8)]),
+            _buildPerf('Squat', [const ExerciseSet(weight: 100, repetitions: 5)]),
+            _buildPerf('Bench', [const ExerciseSet(weight: 80, repetitions: 8)]),
           ],
         ),
         _buildSession(
           now.subtract(const Duration(days: 14)),
           [
-            _buildPerf('Squat', [ExerciseSet(weight: 105, repetitions: 5)]),
-            _buildPerf('Bench', [ExerciseSet(weight: 82, repetitions: 8)]),
+            _buildPerf('Squat', [const ExerciseSet(weight: 105, repetitions: 5)]),
+            _buildPerf('Bench', [const ExerciseSet(weight: 82, repetitions: 8)]),
           ],
         ),
         _buildSession(
           now.subtract(const Duration(days: 7)),
           [
-            _buildPerf('Squat', [ExerciseSet(weight: 110, repetitions: 5)]),
-            _buildPerf('Bench', [ExerciseSet(weight: 84, repetitions: 8)]),
+            _buildPerf('Squat', [const ExerciseSet(weight: 110, repetitions: 5)]),
+            _buildPerf('Bench', [const ExerciseSet(weight: 84, repetitions: 8)]),
           ],
         ),
         _buildSession(
           now,
           [
-            _buildPerf('Squat', [ExerciseSet(weight: 115, repetitions: 5)]),
-            _buildPerf('Bench', [ExerciseSet(weight: 86, repetitions: 8)]),
+            _buildPerf('Squat', [const ExerciseSet(weight: 115, repetitions: 5)]),
+            _buildPerf('Bench', [const ExerciseSet(weight: 86, repetitions: 8)]),
           ],
         ),
       ];
@@ -85,25 +85,25 @@ void main() {
         _buildSession(
           now.subtract(const Duration(days: 21)),
           [
-            _buildPerf('Bench', [ExerciseSet(weight: 80, repetitions: 8)]),
+            _buildPerf('Bench', [const ExerciseSet(weight: 80, repetitions: 8)]),
           ],
         ),
         _buildSession(
           now.subtract(const Duration(days: 14)),
           [
-            _buildPerf('Bench', [ExerciseSet(weight: 80, repetitions: 8)]),
+            _buildPerf('Bench', [const ExerciseSet(weight: 80, repetitions: 8)]),
           ],
         ),
         _buildSession(
           now.subtract(const Duration(days: 7)),
           [
-            _buildPerf('Bench', [ExerciseSet(weight: 80, repetitions: 8)]),
+            _buildPerf('Bench', [const ExerciseSet(weight: 80, repetitions: 8)]),
           ],
         ),
         _buildSession(
           now,
           [
-            _buildPerf('Bench', [ExerciseSet(weight: 80, repetitions: 8)]),
+            _buildPerf('Bench', [const ExerciseSet(weight: 80, repetitions: 8)]),
           ],
         ),
       ];
@@ -124,25 +124,25 @@ void main() {
         _buildSession(
           now.subtract(const Duration(days: 21)),
           [
-            _buildPerf('Deadlift', [ExerciseSet(weight: 150, repetitions: 5)]),
+            _buildPerf('Deadlift', [const ExerciseSet(weight: 150, repetitions: 5)]),
           ],
         ),
         _buildSession(
           now.subtract(const Duration(days: 14)),
           [
-            _buildPerf('Deadlift', [ExerciseSet(weight: 140, repetitions: 5)]),
+            _buildPerf('Deadlift', [const ExerciseSet(weight: 140, repetitions: 5)]),
           ],
         ),
         _buildSession(
           now.subtract(const Duration(days: 7)),
           [
-            _buildPerf('Deadlift', [ExerciseSet(weight: 120, repetitions: 5)]),
+            _buildPerf('Deadlift', [const ExerciseSet(weight: 120, repetitions: 5)]),
           ],
         ),
         _buildSession(
           now,
           [
-            _buildPerf('Deadlift', [ExerciseSet(weight: 100, repetitions: 5)]),
+            _buildPerf('Deadlift', [const ExerciseSet(weight: 100, repetitions: 5)]),
           ],
         ),
       ];
@@ -170,13 +170,13 @@ void main() {
         _buildSession(
           now.subtract(const Duration(days: 14)),
           [
-            _buildPerf('Squat', [ExerciseSet(weight: 100, repetitions: 5)]),
+            _buildPerf('Squat', [const ExerciseSet(weight: 100, repetitions: 5)]),
           ],
         ),
         _buildSession(
           now,
           [
-            _buildPerf('Squat', [ExerciseSet(weight: 105, repetitions: 5)]),
+            _buildPerf('Squat', [const ExerciseSet(weight: 105, repetitions: 5)]),
           ],
         ),
       ];
@@ -200,16 +200,16 @@ void main() {
           now.subtract(const Duration(days: 14)),
           [
             _buildPerf('Squat', [
-              ExerciseSet(weight: 100, repetitions: 5),
-              ExerciseSet(weight: 100, repetitions: 5),
+              const ExerciseSet(weight: 100, repetitions: 5),
+              const ExerciseSet(weight: 100, repetitions: 5),
             ]),
           ],
         ),
         _buildSession(
           now,
           [
-            _buildPerf('Squat', [ExerciseSet(weight: 105, repetitions: 5)]),
-            _buildPerf('Bench', [ExerciseSet(weight: 80, repetitions: 8)]),
+            _buildPerf('Squat', [const ExerciseSet(weight: 105, repetitions: 5)]),
+            _buildPerf('Bench', [const ExerciseSet(weight: 80, repetitions: 8)]),
           ],
         ),
       ];
@@ -230,7 +230,7 @@ void main() {
         _buildSession(
           now.subtract(const Duration(days: 7)),
           [
-            _buildPerf('Squat', [ExerciseSet(weight: 100, repetitions: 5)]),
+            _buildPerf('Squat', [const ExerciseSet(weight: 100, repetitions: 5)]),
           ],
         ),
       ];
@@ -264,22 +264,22 @@ void main() {
         _buildSession(
           now.subtract(const Duration(days: 14)),
           [
-            _buildPerf('Squat', [ExerciseSet(weight: 100, repetitions: 5)]),
-            _buildPerf('Bench', [ExerciseSet(weight: 80, repetitions: 8)]),
+            _buildPerf('Squat', [const ExerciseSet(weight: 100, repetitions: 5)]),
+            _buildPerf('Bench', [const ExerciseSet(weight: 80, repetitions: 8)]),
           ],
         ),
         _buildSession(
           now.subtract(const Duration(days: 7)),
           [
-            _buildPerf('Squat', [ExerciseSet(weight: 102, repetitions: 5)]),
-            _buildPerf('Bench', [ExerciseSet(weight: 82, repetitions: 8)]),
+            _buildPerf('Squat', [const ExerciseSet(weight: 102, repetitions: 5)]),
+            _buildPerf('Bench', [const ExerciseSet(weight: 82, repetitions: 8)]),
           ],
         ),
         _buildSession(
           now,
           [
-            _buildPerf('Squat', [ExerciseSet(weight: 105, repetitions: 5)]),
-            _buildPerf('Bench', [ExerciseSet(weight: 84, repetitions: 8)]),
+            _buildPerf('Squat', [const ExerciseSet(weight: 105, repetitions: 5)]),
+            _buildPerf('Bench', [const ExerciseSet(weight: 84, repetitions: 8)]),
           ],
         ),
       ];
@@ -300,25 +300,25 @@ void main() {
         _buildSession(
           now.subtract(const Duration(days: 21)),
           [
-            _buildPerf('Squat', [ExerciseSet(weight: 100, repetitions: 5)]),
+            _buildPerf('Squat', [const ExerciseSet(weight: 100, repetitions: 5)]),
           ],
         ),
         _buildSession(
           now.subtract(const Duration(days: 14)),
           [
-            _buildPerf('Squat', [ExerciseSet(weight: 100, repetitions: 5)]),
+            _buildPerf('Squat', [const ExerciseSet(weight: 100, repetitions: 5)]),
           ],
         ),
         _buildSession(
           now.subtract(const Duration(days: 7)),
           [
-            _buildPerf('Squat', [ExerciseSet(weight: 100, repetitions: 5)]),
+            _buildPerf('Squat', [const ExerciseSet(weight: 100, repetitions: 5)]),
           ],
         ),
         _buildSession(
           now,
           [
-            _buildPerf('Squat', [ExerciseSet(weight: 100, repetitions: 5)]),
+            _buildPerf('Squat', [const ExerciseSet(weight: 100, repetitions: 5)]),
           ],
         ),
       ];
@@ -339,25 +339,25 @@ void main() {
         _buildSession(
           now.subtract(const Duration(days: 21)),
           [
-            _buildPerf('Bench', [ExerciseSet(weight: 80, repetitions: 8)]),
+            _buildPerf('Bench', [const ExerciseSet(weight: 80, repetitions: 8)]),
           ],
         ),
         _buildSession(
           now.subtract(const Duration(days: 14)),
           [
-            _buildPerf('Bench', [ExerciseSet(weight: 80, repetitions: 8)]),
+            _buildPerf('Bench', [const ExerciseSet(weight: 80, repetitions: 8)]),
           ],
         ),
         _buildSession(
           now.subtract(const Duration(days: 7)),
           [
-            _buildPerf('Bench', [ExerciseSet(weight: 70, repetitions: 8)]),
+            _buildPerf('Bench', [const ExerciseSet(weight: 70, repetitions: 8)]),
           ],
         ),
         _buildSession(
           now,
           [
-            _buildPerf('Bench', [ExerciseSet(weight: 60, repetitions: 8)]),
+            _buildPerf('Bench', [const ExerciseSet(weight: 60, repetitions: 8)]),
           ],
         ),
       ];
@@ -381,13 +381,13 @@ void main() {
         _buildSession(
           now.subtract(const Duration(days: 14)),
           [
-            _buildPerf('Squat', [ExerciseSet(weight: 100, repetitions: 5)], muscles: ['Quadriceps', 'Gluteus']),
+            _buildPerf('Squat', [const ExerciseSet(weight: 100, repetitions: 5)], muscles: ['Quadriceps', 'Gluteus']),
           ],
         ),
         _buildSession(
           now,
           [
-            _buildPerf('Squat', [ExerciseSet(weight: 105, repetitions: 5)], muscles: ['Quadriceps', 'Gluteus']),
+            _buildPerf('Squat', [const ExerciseSet(weight: 105, repetitions: 5)], muscles: ['Quadriceps', 'Gluteus']),
           ],
         ),
       ];
@@ -408,25 +408,25 @@ void main() {
         _buildSession(
           now.subtract(const Duration(days: 21)),
           [
-            _buildPerf('Squat', [ExerciseSet(weight: 100, repetitions: 5)]),
+            _buildPerf('Squat', [const ExerciseSet(weight: 100, repetitions: 5)]),
           ],
         ),
         _buildSession(
           now.subtract(const Duration(days: 14)),
           [
-            _buildPerf('Squat', [ExerciseSet(weight: 105, repetitions: 5)]),
+            _buildPerf('Squat', [const ExerciseSet(weight: 105, repetitions: 5)]),
           ],
         ),
         _buildSession(
           now.subtract(const Duration(days: 7)),
           [
-            _buildPerf('Squat', [ExerciseSet(weight: 110, repetitions: 5)]),
+            _buildPerf('Squat', [const ExerciseSet(weight: 110, repetitions: 5)]),
           ],
         ),
         _buildSession(
           now,
           [
-            _buildPerf('Squat', [ExerciseSet(weight: 115, repetitions: 5)]),
+            _buildPerf('Squat', [const ExerciseSet(weight: 115, repetitions: 5)]),
           ],
         ),
       ];
@@ -448,25 +448,25 @@ void main() {
         _buildSession(
           now.subtract(const Duration(days: 21)),
           [
-            _buildPerf('Deadlift', [ExerciseSet(weight: 150, repetitions: 5)]),
+            _buildPerf('Deadlift', [const ExerciseSet(weight: 150, repetitions: 5)]),
           ],
         ),
         _buildSession(
           now.subtract(const Duration(days: 14)),
           [
-            _buildPerf('Deadlift', [ExerciseSet(weight: 140, repetitions: 5)]),
+            _buildPerf('Deadlift', [const ExerciseSet(weight: 140, repetitions: 5)]),
           ],
         ),
         _buildSession(
           now.subtract(const Duration(days: 7)),
           [
-            _buildPerf('Deadlift', [ExerciseSet(weight: 120, repetitions: 5)]),
+            _buildPerf('Deadlift', [const ExerciseSet(weight: 120, repetitions: 5)]),
           ],
         ),
         _buildSession(
           now,
           [
-            _buildPerf('Deadlift', [ExerciseSet(weight: 100, repetitions: 5)]),
+            _buildPerf('Deadlift', [const ExerciseSet(weight: 100, repetitions: 5)]),
           ],
         ),
       ];
@@ -488,25 +488,25 @@ void main() {
         _buildSession(
           now.subtract(const Duration(days: 21)),
           [
-            _buildPerf('Bench', [ExerciseSet(weight: 60, repetitions: 12)]),
+            _buildPerf('Bench', [const ExerciseSet(weight: 60, repetitions: 12)]),
           ],
         ),
         _buildSession(
           now.subtract(const Duration(days: 14)),
           [
-            _buildPerf('Bench', [ExerciseSet(weight: 60, repetitions: 12)]),
+            _buildPerf('Bench', [const ExerciseSet(weight: 60, repetitions: 12)]),
           ],
         ),
         _buildSession(
           now.subtract(const Duration(days: 7)),
           [
-            _buildPerf('Bench', [ExerciseSet(weight: 60, repetitions: 12)]),
+            _buildPerf('Bench', [const ExerciseSet(weight: 60, repetitions: 12)]),
           ],
         ),
         _buildSession(
           now,
           [
-            _buildPerf('Bench', [ExerciseSet(weight: 60, repetitions: 12)]),
+            _buildPerf('Bench', [const ExerciseSet(weight: 60, repetitions: 12)]),
           ],
         ),
       ];
@@ -529,25 +529,25 @@ void main() {
         _buildSession(
           now.subtract(const Duration(days: 21)),
           [
-            _buildPerf('Squat', [ExerciseSet(weight: 100, repetitions: 5)]),
+            _buildPerf('Squat', [const ExerciseSet(weight: 100, repetitions: 5)]),
           ],
         ),
         _buildSession(
           now.subtract(const Duration(days: 14)),
           [
-            _buildPerf('Squat', [ExerciseSet(weight: 105, repetitions: 5)]),
+            _buildPerf('Squat', [const ExerciseSet(weight: 105, repetitions: 5)]),
           ],
         ),
         _buildSession(
           now.subtract(const Duration(days: 7)),
           [
-            _buildPerf('Squat', [ExerciseSet(weight: 110, repetitions: 5)]),
+            _buildPerf('Squat', [const ExerciseSet(weight: 110, repetitions: 5)]),
           ],
         ),
         _buildSession(
           now,
           [
-            _buildPerf('Squat', [ExerciseSet(weight: 115, repetitions: 5)]),
+            _buildPerf('Squat', [const ExerciseSet(weight: 115, repetitions: 5)]),
           ],
         ),
       ];
@@ -572,29 +572,29 @@ void main() {
         _buildSession(
           now.subtract(const Duration(days: 21)),
           [
-            _buildPerf('Squat', [ExerciseSet(weight: 100, repetitions: 5)]),
-            _buildPerf('Bench', [ExerciseSet(weight: 80, repetitions: 8)]),
+            _buildPerf('Squat', [const ExerciseSet(weight: 100, repetitions: 5)]),
+            _buildPerf('Bench', [const ExerciseSet(weight: 80, repetitions: 8)]),
           ],
         ),
         _buildSession(
           now.subtract(const Duration(days: 14)),
           [
-            _buildPerf('Squat', [ExerciseSet(weight: 100, repetitions: 5)]),
-            _buildPerf('Bench', [ExerciseSet(weight: 70, repetitions: 8)]),
+            _buildPerf('Squat', [const ExerciseSet(weight: 100, repetitions: 5)]),
+            _buildPerf('Bench', [const ExerciseSet(weight: 70, repetitions: 8)]),
           ],
         ),
         _buildSession(
           now.subtract(const Duration(days: 7)),
           [
-            _buildPerf('Squat', [ExerciseSet(weight: 100, repetitions: 5)]),
-            _buildPerf('Bench', [ExerciseSet(weight: 60, repetitions: 8)]),
+            _buildPerf('Squat', [const ExerciseSet(weight: 100, repetitions: 5)]),
+            _buildPerf('Bench', [const ExerciseSet(weight: 60, repetitions: 8)]),
           ],
         ),
         _buildSession(
           now,
           [
-            _buildPerf('Squat', [ExerciseSet(weight: 100, repetitions: 5)]),
-            _buildPerf('Bench', [ExerciseSet(weight: 50, repetitions: 8)]),
+            _buildPerf('Squat', [const ExerciseSet(weight: 100, repetitions: 5)]),
+            _buildPerf('Bench', [const ExerciseSet(weight: 50, repetitions: 8)]),
           ],
         ),
       ];
@@ -614,25 +614,25 @@ void main() {
         _buildSession(
           now.subtract(const Duration(days: 21)),
           [
-            _buildPerf('Deadlift', [ExerciseSet(weight: 150, repetitions: 5)]),
+            _buildPerf('Deadlift', [const ExerciseSet(weight: 150, repetitions: 5)]),
           ],
         ),
         _buildSession(
           now.subtract(const Duration(days: 14)),
           [
-            _buildPerf('Deadlift', [ExerciseSet(weight: 140, repetitions: 5)]),
+            _buildPerf('Deadlift', [const ExerciseSet(weight: 140, repetitions: 5)]),
           ],
         ),
         _buildSession(
           now.subtract(const Duration(days: 7)),
           [
-            _buildPerf('Deadlift', [ExerciseSet(weight: 120, repetitions: 5)]),
+            _buildPerf('Deadlift', [const ExerciseSet(weight: 120, repetitions: 5)]),
           ],
         ),
         _buildSession(
           now,
           [
-            _buildPerf('Deadlift', [ExerciseSet(weight: 100, repetitions: 5)]),
+            _buildPerf('Deadlift', [const ExerciseSet(weight: 100, repetitions: 5)]),
           ],
         ),
       ];
@@ -658,25 +658,25 @@ void main() {
         _buildSession(
           now.subtract(const Duration(days: 21)),
           [
-            _buildPerf('Squat', [ExerciseSet(weight: 100, repetitions: 5)]),
+            _buildPerf('Squat', [const ExerciseSet(weight: 100, repetitions: 5)]),
           ],
         ),
         _buildSession(
           now.subtract(const Duration(days: 14)),
           [
-            _buildPerf('Squat', [ExerciseSet(weight: 105, repetitions: 5)]),
+            _buildPerf('Squat', [const ExerciseSet(weight: 105, repetitions: 5)]),
           ],
         ),
         _buildSession(
           now.subtract(const Duration(days: 7)),
           [
-            _buildPerf('Squat', [ExerciseSet(weight: 110, repetitions: 5)]),
+            _buildPerf('Squat', [const ExerciseSet(weight: 110, repetitions: 5)]),
           ],
         ),
         _buildSession(
           now,
           [
-            _buildPerf('Squat', [ExerciseSet(weight: 115, repetitions: 5)]),
+            _buildPerf('Squat', [const ExerciseSet(weight: 115, repetitions: 5)]),
           ],
         ),
       ];
@@ -697,30 +697,30 @@ void main() {
         _buildSession(
           now.subtract(const Duration(days: 21)),
           [
-            _buildPerf('Squat', [ExerciseSet(weight: 100, repetitions: 5)]),
+            _buildPerf('Squat', [const ExerciseSet(weight: 100, repetitions: 5)]),
           ],
         ),
         _buildSession(
           now.subtract(const Duration(days: 14)),
           [
-            _buildPerf('Squat', [ExerciseSet(weight: 100, repetitions: 5)]),
+            _buildPerf('Squat', [const ExerciseSet(weight: 100, repetitions: 5)]),
           ],
         ),
         _buildSession(
           now.subtract(const Duration(days: 7)),
           [
-            _buildPerf('Squat', [ExerciseSet(weight: 100, repetitions: 5)]),
+            _buildPerf('Squat', [const ExerciseSet(weight: 100, repetitions: 5)]),
           ],
         ),
         _buildSession(
           now,
           [
-            _buildPerf('Squat', [ExerciseSet(weight: 100, repetitions: 5)]),
+            _buildPerf('Squat', [const ExerciseSet(weight: 100, repetitions: 5)]),
           ],
         ),
       ];
 
-      final previousState = CoachState(
+      const previousState = CoachState(
         lastActions: [
           ActionItem(
             type: ActionType.increaseWeight,
@@ -752,25 +752,25 @@ void main() {
         _buildSession(
           now.subtract(const Duration(days: 21)),
           [
-            _buildPerf('Squat', [ExerciseSet(weight: 100, repetitions: 5)]),
+            _buildPerf('Squat', [const ExerciseSet(weight: 100, repetitions: 5)]),
           ],
         ),
         _buildSession(
           now.subtract(const Duration(days: 14)),
           [
-            _buildPerf('Squat', [ExerciseSet(weight: 105, repetitions: 5)]),
+            _buildPerf('Squat', [const ExerciseSet(weight: 105, repetitions: 5)]),
           ],
         ),
         _buildSession(
           now.subtract(const Duration(days: 7)),
           [
-            _buildPerf('Squat', [ExerciseSet(weight: 110, repetitions: 5)]),
+            _buildPerf('Squat', [const ExerciseSet(weight: 110, repetitions: 5)]),
           ],
         ),
         _buildSession(
           now,
           [
-            _buildPerf('Squat', [ExerciseSet(weight: 115, repetitions: 5)]),
+            _buildPerf('Squat', [const ExerciseSet(weight: 115, repetitions: 5)]),
           ],
         ),
       ];
@@ -792,25 +792,25 @@ void main() {
         _buildSession(
           now.subtract(const Duration(days: 21)),
           [
-            _buildPerf('Deadlift', [ExerciseSet(weight: 150, repetitions: 5)]),
+            _buildPerf('Deadlift', [const ExerciseSet(weight: 150, repetitions: 5)]),
           ],
         ),
         _buildSession(
           now.subtract(const Duration(days: 14)),
           [
-            _buildPerf('Deadlift', [ExerciseSet(weight: 140, repetitions: 5)]),
+            _buildPerf('Deadlift', [const ExerciseSet(weight: 140, repetitions: 5)]),
           ],
         ),
         _buildSession(
           now.subtract(const Duration(days: 7)),
           [
-            _buildPerf('Deadlift', [ExerciseSet(weight: 120, repetitions: 5)]),
+            _buildPerf('Deadlift', [const ExerciseSet(weight: 120, repetitions: 5)]),
           ],
         ),
         _buildSession(
           now,
           [
-            _buildPerf('Deadlift', [ExerciseSet(weight: 100, repetitions: 5)]),
+            _buildPerf('Deadlift', [const ExerciseSet(weight: 100, repetitions: 5)]),
           ],
         ),
       ];

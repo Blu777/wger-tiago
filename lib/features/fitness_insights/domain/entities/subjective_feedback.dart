@@ -3,7 +3,7 @@ import 'package:freezed_annotation/freezed_annotation.dart';
 part 'subjective_feedback.freezed.dart';
 
 /// Subjective feedback entry provided by the user.
-/// Independent entity; falls back to [TrainingSession.impression] when absent.
+/// Independent entity; falls back to `TrainingSession.impression` when absent.
 @freezed
 sealed class SubjectiveFeedback with _$SubjectiveFeedback {
   const factory SubjectiveFeedback({

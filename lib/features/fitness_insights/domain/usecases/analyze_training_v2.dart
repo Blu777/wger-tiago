@@ -1,5 +1,4 @@
 import 'package:collection/collection.dart';
-import 'package:wger/features/measurements/models/measurement_entry.dart';
 import 'package:wger/features/fitness_insights/domain/entities/action_item.dart';
 import 'package:wger/features/fitness_insights/domain/entities/action_plan.dart';
 import 'package:wger/features/fitness_insights/domain/entities/adherence_metrics.dart';
@@ -12,6 +11,7 @@ import 'package:wger/features/fitness_insights/domain/entities/subjective_feedba
 import 'package:wger/features/fitness_insights/domain/entities/training_goal.dart';
 import 'package:wger/features/fitness_insights/domain/entities/training_score_breakdown.dart';
 import 'package:wger/features/fitness_insights/domain/entities/training_session.dart';
+import 'package:wger/features/measurements/models/measurement_entry.dart';
 
 /// V2 iteration of the coaching use case.
 ///

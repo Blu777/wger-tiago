@@ -1,5 +1,4 @@
 import 'package:collection/collection.dart';
-import 'package:wger/features/measurements/models/measurement_entry.dart';
 import 'package:wger/features/fitness_insights/domain/entities/action_item.dart';
 import 'package:wger/features/fitness_insights/domain/entities/action_plan.dart';
 import 'package:wger/features/fitness_insights/domain/entities/adherence_metrics.dart';
@@ -11,6 +10,7 @@ import 'package:wger/features/fitness_insights/domain/entities/muscle_analysis.d
 import 'package:wger/features/fitness_insights/domain/entities/subjective_feedback.dart';
 import 'package:wger/features/fitness_insights/domain/entities/training_score_breakdown.dart';
 import 'package:wger/features/fitness_insights/domain/entities/training_session.dart';
+import 'package:wger/features/measurements/models/measurement_entry.dart';
 
 /// Pure, deterministic coaching use case that evaluates training effectiveness
 /// and produces a [FitnessInsight] with exercise-level and muscle-group detail.

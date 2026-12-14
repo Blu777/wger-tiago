@@ -17,7 +17,7 @@ enum FitnessStatus {
   inconsistent,
 }
 
-/// Consolidated insight produced by the [AnalyzeTraining] use case.
+/// Consolidated insight produced by the `AnalyzeTraining` use case.
 @freezed
 sealed class FitnessInsight with _$FitnessInsight {
   const factory FitnessInsight({

@@ -12,7 +12,7 @@ const _kAdherenceHistoryKey = 'fitness_coach_v2_adherence_history';
 const _kMaxHistoryEntries = 30; // Keep last 30 sessions
 
 /// Async gate: resolves once the persisted adherence history has been loaded
-/// into [sessionAdherenceProvider]. [FitnessCoachV2] awaits this before reading
+/// into [sessionAdherenceProvider]. `FitnessCoachV2` awaits this before reading
 /// the sync notifier, preventing the race condition on cold start.
 @Riverpod(keepAlive: true)
 Future<void> sessionAdherenceReady(Ref ref) async {

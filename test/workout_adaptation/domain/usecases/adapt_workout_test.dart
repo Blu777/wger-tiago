@@ -10,7 +10,7 @@ import 'package:wger/features/workout_adaptation/domain/usecases/adapt_workout.d
 void main() {
   final adaptWorkout = AdaptWorkout();
 
-  FitnessInsight _baseInsight({
+  FitnessInsight baseInsight({
     FitnessStatus status = FitnessStatus.goodProgress,
     List<String> droppedExercises = const [],
     num? fatigueLevel,
@@ -30,7 +30,7 @@ void main() {
     );
   }
 
-  PlannedExercise _plannedExercise({
+  PlannedExercise plannedExercise({
     required String name,
     List<String> muscles = const ['Chest'],
     num weight = 80,
@@ -50,9 +50,9 @@ void main() {
   group('AdaptWorkout', () {
     test('removes exercise when pain >= 6', () {
       final result = adaptWorkout(
-        insight: _baseInsight(),
+        insight: baseInsight(),
         plannedExercises: [
-          _plannedExercise(name: 'Bench Press', muscles: ['Chest']),
+          plannedExercise(name: 'Bench Press', muscles: ['Chest']),
         ],
         preWorkout: const PreWorkoutInput(
           painByMuscle: {'Chest': 7},
@@ -68,9 +68,9 @@ void main() {
 
     test('reduces volume 40% when pain is 3-5', () {
       final result = adaptWorkout(
-        insight: _baseInsight(),
+        insight: baseInsight(),
         plannedExercises: [
-          _plannedExercise(name: 'Squat', muscles: ['Quadriceps'], sets: 5),
+          plannedExercise(name: 'Squat', muscles: ['Quadriceps'], sets: 5),
         ],
         preWorkout: const PreWorkoutInput(
           painByMuscle: {'Quadriceps': 4},
@@ -86,14 +86,14 @@ void main() {
 
     test('deloads when fatigue high + regression', () {
       final result = adaptWorkout(
-        insight: _baseInsight(
+        insight: baseInsight(
           status: FitnessStatus.overtraining,
           droppedExercises: ['Deadlift'],
           fatigueLevel: 8,
         ),
         plannedExercises: [
-          _plannedExercise(name: 'Deadlift', muscles: ['Lower Back'], sets: 5),
-          _plannedExercise(name: 'Row', muscles: ['Lats'], sets: 4),
+          plannedExercise(name: 'Deadlift', muscles: ['Lower Back'], sets: 5),
+          plannedExercise(name: 'Row', muscles: ['Lats'], sets: 4),
         ],
         preWorkout: const PreWorkoutInput(fatigue: 8),
       );
@@ -107,12 +107,12 @@ void main() {
 
     test('maintains when fatigue high but good progress', () {
       final result = adaptWorkout(
-        insight: _baseInsight(
+        insight: baseInsight(
           status: FitnessStatus.goodProgress,
           fatigueLevel: 8,
         ),
         plannedExercises: [
-          _plannedExercise(name: 'Squat', muscles: ['Quadriceps']),
+          plannedExercise(name: 'Squat', muscles: ['Quadriceps']),
         ],
         preWorkout: const PreWorkoutInput(fatigue: 8),
       );
@@ -124,9 +124,9 @@ void main() {
 
     test('reduces weight 10% when stalled', () {
       final result = adaptWorkout(
-        insight: _baseInsight(status: FitnessStatus.stalled),
+        insight: baseInsight(status: FitnessStatus.stalled),
         plannedExercises: [
-          _plannedExercise(name: 'Press', muscles: ['Shoulders'], weight: 60),
+          plannedExercise(name: 'Press', muscles: ['Shoulders'], weight: 60),
         ],
         preWorkout: const PreWorkoutInput(),
       );
@@ -140,9 +140,9 @@ void main() {
 
     test('no modifications when conditions are optimal', () {
       final result = adaptWorkout(
-        insight: _baseInsight(),
+        insight: baseInsight(),
         plannedExercises: [
-          _plannedExercise(name: 'Curl', muscles: ['Biceps']),
+          plannedExercise(name: 'Curl', muscles: ['Biceps']),
         ],
         preWorkout: const PreWorkoutInput(),
       );
@@ -153,13 +153,13 @@ void main() {
 
     test('pain takes priority over fatigue', () {
       final result = adaptWorkout(
-        insight: _baseInsight(
+        insight: baseInsight(
           status: FitnessStatus.overtraining,
           droppedExercises: ['Squat'],
           fatigueLevel: 9,
         ),
         plannedExercises: [
-          _plannedExercise(name: 'Squat', muscles: ['Quadriceps'], sets: 5),
+          plannedExercise(name: 'Squat', muscles: ['Quadriceps'], sets: 5),
         ],
         preWorkout: const PreWorkoutInput(
           painByMuscle: {'Quadriceps': 8},
@@ -173,13 +173,13 @@ void main() {
 
     test('applies deload on top of pain reduction', () {
       final result = adaptWorkout(
-        insight: _baseInsight(
+        insight: baseInsight(
           status: FitnessStatus.overtraining,
           droppedExercises: ['Bench'],
           fatigueLevel: 8,
         ),
         plannedExercises: [
-          _plannedExercise(name: 'Bench', muscles: ['Chest'], sets: 5),
+          plannedExercise(name: 'Bench', muscles: ['Chest'], sets: 5),
         ],
         preWorkout: const PreWorkoutInput(
           painByMuscle: {'Chest': 4},

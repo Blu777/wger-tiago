@@ -1,7 +1,7 @@
+import 'package:wger/features/exercises/models/exercise.dart';
 import 'package:wger/features/fitness_insights/domain/entities/pre_workout_checkin.dart';
 import 'package:wger/features/fitness_insights/domain/entities/workout_adaptation.dart';
 import 'package:wger/features/fitness_insights/domain/entities/workout_modification.dart';
-import 'package:wger/features/exercises/models/exercise.dart';
 import 'package:wger/features/routines/models/day_data.dart';
 import 'package:wger/features/routines/models/set_config_data.dart';
 import 'package:wger/features/routines/models/slot_data.dart';

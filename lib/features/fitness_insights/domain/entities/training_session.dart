@@ -4,7 +4,7 @@ import 'package:wger/features/fitness_insights/domain/entities/exercise_performa
 part 'training_session.freezed.dart';
 
 /// Domain representation of a completed workout session.
-/// Mapped from the wger [WorkoutSession] model.
+/// Mapped from the wger `WorkoutSession` model.
 @freezed
 sealed class TrainingSession with _$TrainingSession {
   const factory TrainingSession({
@@ -15,7 +15,7 @@ sealed class TrainingSession with _$TrainingSession {
     required List<ExercisePerformance> exercises,
 
     /// Optional subjective impression (1=bad, 2=neutral, 3=good).
-    /// Sourced from [WorkoutSession.impression].
+    /// Sourced from `WorkoutSession.impression`.
     int? impression,
 
     /// Optional session duration in minutes.

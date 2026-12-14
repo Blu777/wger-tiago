@@ -1,5 +1,6 @@
 import 'dart:math' as math;
 
+import 'package:wger/features/exercises/models/exercise.dart';
 import 'package:wger/features/fitness_insights/domain/entities/action_item.dart';
 import 'package:wger/features/fitness_insights/domain/entities/coach_state.dart';
 import 'package:wger/features/fitness_insights/domain/entities/exercise_insight.dart';
@@ -8,7 +9,6 @@ import 'package:wger/features/fitness_insights/domain/entities/pre_workout_check
 import 'package:wger/features/fitness_insights/domain/entities/stress_state.dart';
 import 'package:wger/features/fitness_insights/domain/entities/workout_adaptation.dart';
 import 'package:wger/features/fitness_insights/domain/entities/workout_modification.dart';
-import 'package:wger/features/exercises/models/exercise.dart';
 import 'package:wger/features/routines/models/day_data.dart';
 import 'package:wger/features/routines/models/set_config_data.dart';
 import 'package:wger/features/routines/models/slot_data.dart';

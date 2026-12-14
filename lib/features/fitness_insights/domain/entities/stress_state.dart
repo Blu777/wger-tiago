@@ -1,7 +1,7 @@
 /// Unified stress model for workout adaptation.
 ///
 /// All physiological stress signals (pain, fatigue, external load) are
-/// normalised into a single [stressScore] in [0, 1], avoiding the
+/// normalised into a single [StressState.stressScore] in [0, 1], avoiding the
 /// double-counting that occurs when independent multiplicative factors are
 /// applied to the same CNS/neuromuscular readiness pool.
 library;
@@ -56,7 +56,7 @@ class StressState {
   /// Normalised muscle soreness: max relevant-muscle pain from [0, 10] → [0, 1].
   final double soreness;
 
-  /// Normalised external load: derived from [PlannedSportActivity] → [0, 1].
+  /// Normalised external load: derived from `PlannedSportActivity` → [0, 1].
   final double externalLoad;
 
   const StressState({
@@ -99,7 +99,7 @@ class StressState {
   ///   stress 0.5 → factor 0.88 (−12%)
   ///   stress 1.0 → factor 0.70 (−30%, the system-wide cap)
   ///
-  /// Clipped at [_minWeightFactor] to match the ±30% system guardrail.
+  /// Clipped at `minFactor` (0.70) to match the ±30% system guardrail.
   double get weightRetentionFactor {
     const minFactor = 0.70;
     return (1.0 - stressScore * 0.30).clamp(minFactor, 1.0);

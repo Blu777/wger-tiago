@@ -12,7 +12,7 @@ enum TrainingPhase {
 }
 
 /// Immutable snapshot of coaching context persisted between analysis runs.
-/// Passed back into the next [AnalyzeTraining] call to avoid repetitive decisions.
+/// Passed back into the next `AnalyzeTraining` call to avoid repetitive decisions.
 @freezed
 sealed class CoachState with _$CoachState {
   const factory CoachState({
