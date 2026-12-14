@@ -68,6 +68,24 @@ void main() {
       expect(apply(en, '1,2,3').text, '1.23');
     });
 
+    test('writes every digit in the locale digits', () {
+      final fa = LocalizedDecimalInputFormatter('٫', zeroDigit: '۰');
+      expect(apply(fa, '80.5').text, '۸۰٫۵');
+      expect(apply(fa, '٨٠,٥').text, '۸۰٫۵');
+      expect(apply(de, '۸۰,۵').text, '80,5');
+    });
+
+    test("accepts the locale's own separator", () {
+      final fa = LocalizedDecimalInputFormatter('٫', zeroDigit: '۰');
+      expect(apply(fa, '۸۰٫۵').text, '۸۰٫۵');
+    });
+
+    test('drops the separator when no decimals are allowed', () {
+      final integer = LocalizedDecimalInputFormatter(',', maxDecimalPlaces: 0);
+      expect(apply(integer, '90.5').text, '90');
+      expect(apply(integer, '1,5').text, '1');
+    });
+
     test('keeps the cursor after the edited character', () {
       final result = apply(de, '8.5', cursor: 2);
       expect(result.text, '8,5');

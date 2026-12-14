@@ -19,17 +19,12 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:wger/core/widgets/decimal_input.dart';
-import 'package:wger/l10n/generated/app_localizations.dart';
-import 'package:wger/l10n/localizations_delegates.dart';
+
+import '../../helpers/pump_app.dart';
 
 void main() {
   Widget wrap(Widget child, {String locale = 'en'}) {
-    return MaterialApp(
-      locale: Locale(locale),
-      localizationsDelegates: appLocalizationsDelegates,
-      supportedLocales: AppLocalizations.supportedLocales,
-      home: Scaffold(body: child),
-    );
+    return testApp(Scaffold(body: child), locale: Locale(locale));
   }
 
   testWidgets('renders the value with the en decimal separator', (WidgetTester tester) async {
@@ -82,6 +77,40 @@ void main() {
 
     expect(find.text('7,5'), findsOneWidget);
     expect(captured, 7.5);
+  });
+
+  testWidgets('keeps a value from 1000 up when it is edited', (WidgetTester tester) async {
+    num? captured = 0;
+    await tester.pumpWidget(
+      wrap(
+        DecimalInputWidget(value: 1500, labelText: 'X', onChanged: (v) => captured = v),
+        locale: 'de',
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    // Append a digit to what the field was seeded with
+    final field = find.byType(TextFormField);
+    final seeded = tester.widget<TextFormField>(field).controller!.text;
+    await tester.enterText(field, '${seeded}0');
+
+    expect(captured, 15000);
+  });
+
+  testWidgets('reads numbers typed in a locale with its own digits', (WidgetTester tester) async {
+    num? captured = 0;
+    await tester.pumpWidget(
+      wrap(
+        DecimalInputWidget(value: null, labelText: 'X', onChanged: (v) => captured = v),
+        locale: 'fa',
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.enterText(find.byType(TextFormField), '80.5');
+
+    expect(find.text('۸۰٫۵'), findsOneWidget);
+    expect(captured, 80.5);
   });
 
   testWidgets('drops decimal digits beyond two', (WidgetTester tester) async {

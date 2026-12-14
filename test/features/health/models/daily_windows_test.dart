@@ -17,11 +17,13 @@
  */
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:health_bridge/health.dart';
+import 'package:health/health.dart';
 import 'package:wger/features/health/models/daily_windows.dart';
 import 'package:wger/features/health/models/health_metric.dart';
 import 'package:wger/features/health/models/health_reading.dart';
 import 'package:wger/features/measurements/models/measurement_category.dart';
+
+import '../../../helpers/dst.dart';
 
 HealthMetric _metric(MetricType type) => healthMetrics.firstWhere((m) => m.metricType == type);
 
@@ -150,6 +152,14 @@ void main() {
     test('a rollover at the end of a month lands in the next one', () {
       expect(dayOf(DateTime(2026, 5, 31, 23), sleep), DateTime(2026, 6, 1));
     });
+
+    test('a rollover on a 23 or 25 hour day lands on the next midnight', () {
+      // +24h from the start of a switch day ends an hour off midnight
+      final day = requireDstDay(2026);
+      final next = DateTime(day.year, day.month, day.day + 1);
+      expect(dayOf(DateTime(day.year, day.month, day.day, 23), sleep), next);
+      expect(dayOf(DateTime(day.year, day.month, day.day, 23), steps), day);
+    }, skip: dstSkip(2026));
   });
 
   group('dayEnd', () {
@@ -161,6 +171,13 @@ void main() {
       // From 18:00 on, samples count towards the day after
       expect(dayEnd(DateTime(2026, 5, 4), sleep), DateTime(2026, 5, 4, 18));
     });
+
+    test('a 23 or 25 hour day still ends at the next midnight', () {
+      final day = requireDstDay(2026);
+      final end = dayEnd(day, steps);
+      expect(end, DateTime(day.year, day.month, day.day + 1));
+      expect(end.difference(day), isNot(const Duration(hours: 24)));
+    }, skip: dstSkip(2026));
   });
 
   group('windowStartFor', () {

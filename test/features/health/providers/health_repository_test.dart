@@ -16,8 +16,9 @@
  * along with this program.  If not, see <http://www.gnu.org/licenses/>.
  */
 
+import 'package:flutter/services.dart' show PlatformException;
 import 'package:flutter_test/flutter_test.dart';
-import 'package:health_bridge/health.dart';
+import 'package:health/health.dart';
 import 'package:mockito/annotations.dart';
 import 'package:mockito/mockito.dart';
 import 'package:wger/features/health/models/health_metric.dart';
@@ -360,6 +361,216 @@ void main() {
           window: defaultReadWindow,
         ),
         throwsException,
+      );
+    });
+  });
+
+  group('platformTotal', () {
+    final day = DateTime(2026, 11, 13);
+    final nextDay = DateTime(2026, 11, 14);
+
+    HealthDataPoint bucket(DateTime from, DateTime to, num value) => HealthDataPoint(
+      uuid: '',
+      value: NumericHealthValue(numericValue: value),
+      type: HealthDataType.STEPS,
+      unit: HealthDataUnit.COUNT,
+      dateFrom: from,
+      dateTo: to,
+      sourcePlatform: HealthPlatformType.appleHealth,
+      sourceDeviceId: 'device',
+      sourceId: '',
+      sourceName: 'com.apple.health.phone, com.apple.health.watch',
+    );
+
+    void stubBuckets(List<HealthDataPoint> buckets) {
+      when(
+        health.getHealthIntervalDataFromTypes(
+          startDate: anyNamed('startDate'),
+          endDate: anyNamed('endDate'),
+          types: anyNamed('types'),
+          interval: anyNamed('interval'),
+        ),
+      ).thenAnswer((_) async => buckets);
+    }
+
+    test('asks for the range as one bucket and returns its total', () async {
+      stubBuckets([bucket(day, nextDay, 12797)]);
+
+      expect(await repository.platformTotal(HealthDataType.STEPS, day, nextDay), 12797);
+
+      final captured = verify(
+        health.getHealthIntervalDataFromTypes(
+          startDate: captureAnyNamed('startDate'),
+          endDate: captureAnyNamed('endDate'),
+          types: captureAnyNamed('types'),
+          interval: captureAnyNamed('interval'),
+        ),
+      ).captured;
+      expect(captured, [
+        day,
+        nextDay,
+        [HealthDataType.STEPS],
+        nextDay.difference(day).inSeconds,
+      ]);
+    });
+
+    test('leaves out the bucket after the range', () async {
+      // The part past midnight of a record reaching across it
+      stubBuckets([
+        bucket(day, nextDay, 12797),
+        bucket(nextDay, DateTime(2026, 11, 15), 240),
+      ]);
+
+      expect(await repository.platformTotal(HealthDataType.STEPS, day, nextDay), 12797);
+    });
+
+    test('is null without data, so the caller keeps its raw sum', () async {
+      stubBuckets([]);
+
+      expect(await repository.platformTotal(HealthDataType.STEPS, day, nextDay), isNull);
+    });
+
+    test('is null when the platform fails', () async {
+      when(
+        health.getHealthIntervalDataFromTypes(
+          startDate: anyNamed('startDate'),
+          endDate: anyNamed('endDate'),
+          types: anyNamed('types'),
+          interval: anyNamed('interval'),
+        ),
+      ).thenThrow(PlatformException(code: 'STATISTICS_ERROR'));
+
+      expect(await repository.platformTotal(HealthDataType.STEPS, day, nextDay), isNull);
+    });
+  });
+
+  group('readableTypes', () {
+    test('a declined type costs only itself', () async {
+      // Asked for both at once, the platform says false as soon as one is
+      // missing, which would drop the granted type too
+      when(health.hasPermissions(any)).thenAnswer((invocation) async {
+        final types = invocation.positionalArguments.first as List<HealthDataType>;
+        return !types.contains(HealthDataType.HEART_RATE);
+      });
+
+      final readable = await repository.readableTypes([
+        HealthDataType.WEIGHT,
+        HealthDataType.HEART_RATE,
+      ]);
+
+      expect(readable, {HealthDataType.WEIGHT});
+    });
+
+    test('an undisclosed read access counts as readable', () async {
+      // HealthKit never tells whether reading was granted
+      when(health.hasPermissions(any)).thenAnswer((_) async => null);
+
+      final readable = await repository.readableTypes([HealthDataType.WEIGHT]);
+
+      expect(readable, {HealthDataType.WEIGHT});
+    });
+
+    test('a failing check still tries the type', () async {
+      when(health.hasPermissions(any)).thenThrow(Exception('boom'));
+
+      final readable = await repository.readableTypes([HealthDataType.WEIGHT]);
+
+      expect(readable, {HealthDataType.WEIGHT});
+    });
+  });
+
+  group('ensureAuthorized', () {
+    const types = [HealthDataType.WEIGHT, HealthDataType.HEART_RATE];
+    late Set<HealthDataType> granted;
+
+    /// Answers the permission checks from [granted]; the dialog grants
+    /// [grantedByDialog] and, like Android, reports success whatever was ticked
+    void stubPlatform({Set<HealthDataType> grantedByDialog = const {}}) {
+      when(health.hasPermissions(any)).thenAnswer((invocation) async {
+        final asked = invocation.positionalArguments.first as List<HealthDataType>;
+        return granted.containsAll(asked);
+      });
+      when(
+        health.requestAuthorization(any, permissions: anyNamed('permissions')),
+      ).thenAnswer((_) async {
+        granted.addAll(grantedByDialog);
+        return true;
+      });
+    }
+
+    setUp(() => granted = {});
+
+    test('with everything granted, no dialog is shown', () async {
+      granted = {...types};
+      stubPlatform();
+
+      expect(await repository.ensureAuthorized(types), isTrue);
+      verifyNever(health.requestAuthorization(any, permissions: anyNamed('permissions')));
+    });
+
+    test('a missing type asks for read access to all of them', () async {
+      granted = {HealthDataType.WEIGHT};
+      stubPlatform(grantedByDialog: {...types});
+
+      expect(await repository.ensureAuthorized(types), isTrue);
+      final captured = verify(
+        health.requestAuthorization(captureAny, permissions: captureAnyNamed('permissions')),
+      ).captured;
+      expect(captured, [
+        types,
+        [HealthDataAccess.READ, HealthDataAccess.READ],
+      ]);
+    });
+
+    test('a dialog closed without granting anything is a refusal', () async {
+      // Android reports success as soon as the dialog closes
+      stubPlatform();
+
+      expect(await repository.ensureAuthorized(types), isFalse);
+    });
+
+    test('a part of the types is enough to go on', () async {
+      stubPlatform(grantedByDialog: {HealthDataType.WEIGHT});
+
+      expect(await repository.ensureAuthorized(types), isTrue);
+    });
+  });
+
+  group('isAuthorizationMissing', () {
+    PlatformException healthKitError(int nativeCode, String message) => PlatformException(
+      code: 'PERMISSION_DENIED',
+      message: 'Error getting health data: $message',
+      details: {'domain': 'com.apple.healthkit', 'nativeCode': nativeCode},
+    );
+
+    test('is recognized by its HealthKit code on a non-English device', () {
+      // The message is HealthKit's localized description
+      expect(
+        HealthRepository.isAuthorizationMissing(
+          healthKitError(5, 'Die Autorisierung ist nicht festgelegt'),
+        ),
+        isTrue,
+      );
+    });
+
+    test('a restriction is not missing authorization', () {
+      // Screen Time or a managed device: asking again cannot lift it, even
+      // though the plugin reports it with the same PERMISSION_DENIED
+      expect(
+        HealthRepository.isAuthorizationMissing(healthKitError(2, 'Health data is restricted')),
+        isFalse,
+      );
+    });
+
+    test('falls back to the message without HealthKit details', () {
+      expect(
+        HealthRepository.isAuthorizationMissing(
+          PlatformException(
+            code: 'HEALTH_ERROR',
+            message: 'Error getting health data: Authorization not determined',
+          ),
+        ),
+        isTrue,
       );
     });
   });

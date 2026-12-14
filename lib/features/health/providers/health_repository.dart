@@ -21,7 +21,7 @@ import 'dart:io';
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/services.dart' show PlatformException;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:health_bridge/health.dart';
+import 'package:health/health.dart';
 import 'package:logging/logging.dart';
 import 'package:wger/features/health/models/health_metric.dart';
 import 'package:wger/features/health/models/health_reading.dart';
@@ -101,15 +101,15 @@ class HealthRepository {
   /// The subset of [types] the platform lets us read, without ever showing a
   /// permission dialog.
   ///
-  /// Asked per type on purpose. Both platforms hand out access per data type,
-  /// and Health Connect's dialog invites the user to untick individual ones,
-  /// so a single declined type must cost only its own metric its import.
-  /// (`hasPermissions` answers for the whole list at once, which turned one
-  /// declined type into a full stop.)
+  /// Asked one type per call on purpose. Both platforms hand out access per
+  /// data type, and Health Connect's dialog invites the user to untick
+  /// individual ones, so a single declined type must cost only its own metric
+  /// its import. (`hasPermissions` with the whole list is only true when every
+  /// type is granted, which turned one declined type into a full stop.)
   ///
   /// Only Android answers exactly. HealthKit does not disclose read access, so
-  /// the types it maps come back as `requestedOrUnknown` and count as
-  /// readable; a denial there only shows up when the read fails, see
+  /// `hasPermissions` returns null there and the type counts as readable; a
+  /// denial there only shows up when the read fails, see
   /// [isAuthorizationMissing].
   Future<Set<HealthDataType>> readableTypes(List<HealthDataType> types) async {
     if (types.isEmpty) {
@@ -117,29 +117,22 @@ class HealthRepository {
     }
     await _health.configure();
 
-    try {
-      final snapshot = await _health.getAuthorizationSnapshot(types.toSet().toList());
-      if (!snapshot.available) {
-        return {};
+    final readable = <HealthDataType>{};
+    for (final type in types.toSet()) {
+      try {
+        if (await _health.hasPermissions([type]) != false) {
+          readable.add(type);
+        }
+      } catch (e) {
+        // The check only refines what we try: without it the type is read and
+        // fails on its own if the platform refuses it, which is the behaviour
+        // this method improves on, not one it depends on
+        _logger.warning('Could not check the permission for ${type.name}, trying it anyway: $e');
+        readable.add(type);
       }
-      return {
-        for (final entry in snapshot.types)
-          if (_isReadable(entry.read)) entry.type,
-      };
-    } catch (e) {
-      // The snapshot only refines what we try: without it every type is read
-      // and the ones the platform refuses fail individually, which is the
-      // behaviour this method improves on, not one it depends on
-      _logger.warning('Could not read the authorization snapshot, trying every type: $e');
-      return types.toSet();
     }
+    return readable;
   }
-
-  static bool _isReadable(HealthAuthorizationState state) => switch (state) {
-    // iOS never reports more than "was requested at some point"
-    HealthAuthorizationState.authorized || HealthAuthorizationState.requestedOrUnknown => true,
-    _ => false,
-  };
 
   /// Whether [error] is the platform refusing a read for lack of permissions.
   ///
@@ -148,9 +141,29 @@ class HealthRepository {
   /// does report (a plain denial silently reads as "no data"). Reinstalling
   /// the app resets the grants while the app's own preferences survive, so a
   /// sync can hit this even though the user did grant access earlier.
-  static bool isAuthorizationMissing(Object error) =>
-      error is PlatformException &&
-      (error.message ?? '').toLowerCase().contains('authorization not determined');
+  ///
+  /// Matched by HealthKit's own error code, which the plugin passes on in the
+  /// details: the message is the localized description, so it only reads
+  /// "authorization not determined" on an English device. The plugin's
+  /// `PERMISSION_DENIED` is no substitute, it also covers restrictions (Screen
+  /// Time, managed devices, guest mode) that asking again cannot lift. The
+  /// message stays as a fallback for an error without the details.
+  static bool isAuthorizationMissing(Object error) {
+    if (error is! PlatformException) {
+      return false;
+    }
+    final details = error.details;
+    if (details is Map && details['domain'] == _healthKitErrorDomain) {
+      return details['nativeCode'] == _healthKitAuthorizationNotDetermined;
+    }
+    return (error.message ?? '').toLowerCase().contains('authorization not determined');
+  }
+
+  /// `HKErrorDomain`
+  static const _healthKitErrorDomain = 'com.apple.healthkit';
+
+  /// `HKError.Code.errorAuthorizationNotDetermined`
+  static const _healthKitAuthorizationNotDetermined = 5;
 
   /// Ensures READ access to [types] (requesting it if needed) and, on Android,
   /// access to historical data. Returns whether access is granted.
@@ -189,23 +202,26 @@ class HealthRepository {
     return true;
   }
 
-  /// Whether [platformTotal] can answer here at all: Health Connect only.
-  bool get hasPlatformTotals => !kIsWeb && Platform.isAndroid;
+  /// Whether [platformTotal] can answer here at all: on Health Connect and
+  /// on Apple Health. Callers check this before asking.
+  bool get hasPlatformTotals => !kIsWeb && (Platform.isAndroid || Platform.isIOS);
 
   /// The total of a cumulative [type] (steps, distance, active energy)
-  /// between [start] and [end] as Health Connect itself reports it.
+  /// between [start] and [end] as the health platform itself reports it.
   ///
-  /// Health Connect resolves overlapping records from several apps by the
-  /// user's data source priority, and drops an app's second copy of the same
-  /// interval (e.g. a watch writing both its interval buckets and a workout
-  /// record). Adding up the raw records instead counts those twice. The value
-  /// is in the platform's raw unit (count, meters, kcal), like a raw read.
+  /// Both platforms resolve overlapping records from several sources by the
+  /// user's data source priority (a phone and a watch counting the same
+  /// steps), which is the number their own apps show. Health Connect also
+  /// drops an app's second copy of the same interval (e.g. a watch writing
+  /// both its interval buckets and a workout record). Adding up the raw
+  /// records instead counts those twice. The value is in the platform's raw
+  /// unit (count, meters, kcal), like a raw read.
   ///
-  /// Null on iOS, on failure, or when the platform returned nothing, so the
-  /// caller can fall back to the raw sum. A range without data from the
-  /// user's priority list comes back as 0, not null.
+  /// Null on failure or when the platform returned nothing (it omits a range
+  /// without data, on Android one without data from the user's priority
+  /// list), so the caller can fall back to the raw sum.
   Future<double?> platformTotal(HealthDataType type, DateTime start, DateTime end) async {
-    if (!hasPlatformTotals || !end.isAfter(start)) {
+    if (!end.isAfter(start)) {
       return null;
     }
     try {
@@ -218,7 +234,9 @@ class HealthRepository {
       );
       final values = [
         for (final point in points)
-          if (point.value is NumericHealthValue)
+          // HealthKit's query takes in records reaching across [end] and can
+          // list the bucket after it too, holding their part past the range
+          if (point.dateFrom.isBefore(end) && point.value is NumericHealthValue)
             (point.value as NumericHealthValue).numericValue.toDouble(),
       ];
       if (values.isEmpty) {
